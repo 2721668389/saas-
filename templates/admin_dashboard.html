@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}系统管理控制台{% endblock %}
+
+{% block content %}
+
+<div class="bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-dark">系统管理控制台</h1>
+                <p class="text-gray-500 mt-1">平台运行状态监控</p>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="px-3 py-1 bg-danger/10 text-danger rounded-full text-sm font-medium">
+                    <i class="fa fa-shield mr-1"></i>系统管理员
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-xl shadow-sm p-6 card-hover">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">入驻高校</p>
+                    <h3 class="text-3xl font-bold text-dark mt-2">12</h3>
+                </div>
+                <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                    <i class="fa fa-university text-primary text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4 text-sm text-success">
+                <i class="fa fa-arrow-up"></i> 本月新增 2 所
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm p-6 card-hover">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">注册用户</p>
+                    <h3 class="text-3xl font-bold text-dark mt-2">3,256</h3>
+                </div>
+                <div class="w-12 h-12 bg-success/10 rounded-full flex items-center justify-center">
+                    <i class="fa fa-users text-success text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4 text-sm text-success">
+                <i class="fa fa-arrow-up"></i> 日活 21%
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm p-6 card-hover">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">系统健康度</p>
+                    <h3 class="text-3xl font-bold text-dark mt-2">99.9%</h3>
+                </div>
+                <div class="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center">
+                    <i class="fa fa-heartbeat text-accent text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4 text-sm text-success">
+                <i class="fa fa-check-circle"></i> 运行正常
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm p-6 card-hover">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">系统告警</p>
+                    <h3 class="text-3xl font-bold text-dark mt-2">0</h3>
+                </div>
+                <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+                    <i class="fa fa-bell text-gray-500 text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4 text-sm text-gray-500">
+                <i class="fa fa-check-circle"></i> 全部处理
+            </div>
+        </div>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-6">
+        
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-xl shadow-sm">
+                <div class="p-6 border-b border-gray-100">
+                    <h2 class="text-lg font-semibold">系统操作日志</h2>
+                </div>
+                <div class="divide-y divide-gray-100">
+                    <div class="p-6 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-10 h-10 bg-success/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fa fa-check text-success"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-medium">系统定时任务执行完成</h3>
+                                    <span class="text-gray-400 text-xs">5分钟前</span>
+                                </div>
+                                <p class="text-gray-500 text-sm mt-1">每日数据统计任务执行成功，处理数据 1,234 条</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fa fa-plus text-primary"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-medium">新高校入驻</h3>
+                                    <span class="text-gray-400 text-xs">2小时前</span>
+                                </div>
+                                <p class="text-gray-500 text-sm mt-1">「示范大学3」完成注册，已自动开通全部功能</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 hover:bg-gray-50 transition-colors">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-10 h-10 bg-warning/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fa fa-refresh text-warning"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-medium">系统配置更新</h3>
+                                    <span class="text-gray-400 text-xs">昨天</span>
+                                </div>
+                                <p class="text-gray-500 text-sm mt-1">系统管理员更新了全局配置参数</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="bg-white rounded-xl shadow-sm mb-6">
+                <div class="p-6 border-b border-gray-100">
+                    <h2 class="text-lg font-semibold">系统管理</h2>
+                </div>
+                <div class="p-4 space-y-2">
+                    <a href="/admin/core/systemconfig/" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                        <i class="fa fa-cog text-primary w-5"></i>
+                        <span>系统参数配置</span>
+                    </a>
+                    <a href="/admin/" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                        <i class="fa fa-database text-success w-5"></i>
+                        <span>数据管理后台</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                        <i class="fa fa-server text-accent w-5"></i>
+                        <span>服务状态监控</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                        <i class="fa fa-download text-warning w-5"></i>
+                        <span>系统数据备份</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm">
+                <div class="p-6 border-b border-gray-100">
+                    <h2 class="text-lg font-semibold">系统公告</h2>
+                </div>
+                <div class="p-4 space-y-4">
+                    <div class="flex items-start space-x-3">
+                        <div class="w-2 h-2 bg-success rounded-full mt-2 flex-shrink-0"></div>
+                        <p class="text-sm text-gray-600">系统版本已更新至 v2.1.0</p>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
+                        <p class="text-sm text-gray-600">新增SaaS数据隔离强化功能</p>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="w-2 h-2 bg-warning rounded-full mt-2 flex-shrink-0"></div>
+                        <p class="text-sm text-gray-600">提醒：定期查看各校数据合规性</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-6 bg-warning/5 border border-warning/20 rounded-xl p-6">
+        <div class="flex items-start space-x-4">
+            <i class="fa fa-info-circle text-warning text-xl mt-0.5"></i>
+            <div>
+                <h3 class="font-semibold text-warning">数据安全提示</h3>
+                <p class="text-gray-600 text-sm mt-1">
+                    作为系统管理员，您仅能进行系统层面的运维操作。<strong>禁止查看或修改各校的具体业务数据（用户、社团、活动等）</strong>，
+                    如学校需要协助，请引导其校级管理员自行操作。
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

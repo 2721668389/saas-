@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}我的申请中心{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">我的申请中心</h1>
+            <p class="mt-2 text-gray-600">共 <span class="font-bold text-blue-600">{{ total_count }}</span> 条申请记录</p>
+        </div>
+        <div class="flex space-x-3">
+            <a href="{% url 'student_activity_list' %}" class="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 font-medium">
+                活动大厅
+            </a>
+            <a href="{% url 'student_org_list' %}" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium">
+                社团大厅
+            </a>
+        </div>
+    </div>
+
+    {% if org_applications %}
+        <div class="mb-10">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">
+                👥 社团申请记录
+            </h2>
+            <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="divide-y">
+                    {% for app in org_applications %}
+                    <div class="p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="flex items-center space-x-3">
+                                    <h3 class="text-lg font-semibold text-gray-900">{{ app.org.name }}</h3>
+                                    {% if app.application_type == 'join' %}
+                                        <span class="px-3 py-1 bg-green-100 text-green-800 text-xs rounded-full font-medium">
+                                            申请加入
+                                        </span>
+                                    {% else %}
+                                        <span class="px-3 py-1 bg-orange-100 text-orange-800 text-xs rounded-full font-medium">
+                                            申请退出
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <p class="mt-1 text-sm text-gray-500">
+                                    申请时间: {{ app.created_at|date:"Y-m-d H:i" }}
+                                </p>
+                                {% if app.handled_at %}
+                                <p class="mt-1 text-sm text-gray-500">
+                                    处理时间: {{ app.handled_at|date:"Y-m-d H:i" }}
+                                    {% if app.handled_by %}
+                                    · 处理人: {{ app.handled_by.username }}
+                                    {% endif %}
+                                </p>
+                                {% endif %}
+                            </div>
+                            {% if app.status == 'pending' %}
+                            <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium">
+                                ⏳ 待审批
+                            </span>
+                            {% elif app.status == 'approved' %}
+                            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">
+                                ✓ 已通过
+                            </span>
+                            {% else %}
+                            <span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-medium">
+                                ✗ 已拒绝
+                            </span>
+                            {% endif %}
+                        </div>
+                        {% if app.reason %}
+                        <p class="mt-3 text-gray-600 text-sm">
+                            <span class="font-medium">申请理由：</span>
+                            {{ app.reason }}
+                        </p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if activity_registrations %}
+        <div>
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">
+                📅 活动报名记录
+            </h2>
+            <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="divide-y">
+                    {% for reg in activity_registrations %}
+                    <div class="p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="flex items-center space-x-3">
+                                    <h3 class="text-lg font-semibold text-gray-900">{{ reg.activity.title }}</h3>
+                                    <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs rounded-full font-medium">
+                                        活动报名
+                                    </span>
+                                </div>
+                                <p class="mt-1 text-sm text-gray-500">
+                                    报名时间: {{ reg.registered_at|date:"Y-m-d H:i" }}
+                                </p>
+                                <p class="mt-1 text-sm text-gray-500">
+                                    社团: {{ reg.activity.org.name }}
+                                </p>
+                            </div>
+                            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">
+                                ✓ 报名成功
+                            </span>
+                        </div>
+                        <div class="mt-4">
+                            <a href="{% url 'student_activity_detail' reg.activity.pk %}" 
+                               class="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                                查看活动详情 →
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if not org_applications and not activity_registrations %}
+        <div class="text-center py-16 bg-white rounded-xl shadow">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <h3 class="mt-4 text-lg font-medium text-gray-900">暂无申请记录</h3>
+            <p class="mt-2 text-gray-500 mb-6">快去参加活动、加入社团吧！</p>
+            <div class="flex justify-center space-x-3">
+                <a href="{% url 'student_activity_list' %}" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                    浏览活动
+                </a>
+                <a href="{% url 'student_org_list' %}" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium">
+                    浏览社团
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

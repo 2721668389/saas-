@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ activity.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <a href="{% url 'student_activity_list' %}" class="text-blue-600 hover:text-blue-800 mb-6 inline-block">
+        ← 返回活动大厅
+    </a>
+
+    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+        <div class="p-8">
+            <div class="flex justify-between items-start">
+                <h1 class="text-3xl font-bold text-gray-900">{{ activity.title }}</h1>
+                <span class="px-3 py-1 text-sm font-medium bg-green-100 text-green-800 rounded-full">
+                    {{ activity.get_level_display }}
+                </span>
+            </div>
+
+            <div class="mt-6 flex flex-wrap gap-6 text-gray-600">
+                <div class="flex items-center">
+                    <span class="text-xl mr-2">📍</span>
+                    {{ activity.location }}
+                </div>
+                <div class="flex items-center">
+                    <span class="text-xl mr-2">🏢</span>
+                    {{ activity.org.name }}
+                </div>
+                <div class="flex items-center">
+                    <span class="text-xl mr-2">⏰</span>
+                    {{ activity.start_time|date:"Y-m-d H:i" }}
+                </div>
+                <div class="flex items-center">
+                    <span class="text-xl mr-2">👥</span>
+                    <span id="joined-count">{{ joined_count }}</span> / {{ activity.max_join }} 人
+                    <button onclick="refreshCount()" class="ml-2 text-gray-400 hover:text-blue-600 text-sm">
+                        <i class="fa fa-refresh"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-8">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">活动介绍</h2>
+                <div class="prose text-gray-700 whitespace-pre-line">
+                    {{ activity.description }}
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t">
+                {% if user_joined %}
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center text-green-600">
+                            <svg class="w-6 h-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span class="text-lg font-medium">您已成功报名</span>
+                        </div>
+                        <form method="POST" action="{% url 'student_activity_cancel_join' activity.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="px-6 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200">
+                                取消报名
+                            </button>
+                        </form>
+                    </div>
+                {% else %}
+                    {% if joined_count >= activity.max_join %}
+                        <div class="text-center py-4 bg-gray-100 rounded-lg">
+                            <span class="text-gray-500">报名人数已满</span>
+                        </div>
+                    {% else %}
+                        <form method="POST" action="{% url 'student_activity_join' activity.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-lg font-medium">
+                                立即报名
+                            </button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function refreshCount() {
+    fetch("{% url 'student_activity_count' activity.pk %}")
+        .then(res => res.json())
+        .then(data => {
+            const oldCount = parseInt(document.getElementById('joined-count').textContent);
+            document.getElementById('joined-count').textContent = data.count;
+            
+            if (data.count > oldCount) {
+                document.getElementById('joined-count').classList.add('text-green-600', 'font-bold');
+                setTimeout(() => {
+                    document.getElementById('joined-count').classList.remove('text-green-600', 'font-bold');
+                }, 1000);
+            }
+        });
+}
+
+setInterval(refreshCount, 5000);
+</script>
+{% endblock %}

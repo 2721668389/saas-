@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}社团管理控制台{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">🎓 社团管理控制台</h1>
+        <p class="mt-2 text-gray-600">{{ user.org.name }} · {{ user.get_role_display }}</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">待我审批</p>
+                    <p class="text-3xl font-bold text-yellow-600 mt-1">{{ pending_count }}</p>
+                </div>
+                <div class="p-3 bg-yellow-100 rounded-lg">
+                    <svg class="w-8 h-8 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                </div>
+            </div>
+            <a href="{% url 'console_approval_pending' %}" class="mt-4 block text-sm text-blue-600 hover:text-blue-800">
+                前往审批 →
+            </a>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">活动总数</p>
+                    <p class="text-3xl font-bold text-blue-600 mt-1">{{ activity_count }}</p>
+                </div>
+                <div class="p-3 bg-blue-100 rounded-lg">
+                    <svg class="w-8 h-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                </div>
+            </div>
+            <a href="{% url 'console_activity_list' %}" class="mt-4 block text-sm text-blue-600 hover:text-blue-800">
+                管理活动 →
+            </a>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-md p-6 border-2 border-purple-200">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">加入申请</p>
+                    <p class="text-3xl font-bold text-orange-600 mt-1">{{ application_count }}</p>
+                </div>
+                <div class="p-3 bg-orange-100 rounded-lg">
+                    <svg class="w-8 h-8 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                    </svg>
+                </div>
+            </div>
+            <a href="{% url 'console_org_applications' %}" class="mt-4 block text-sm text-blue-600 hover:text-blue-800">
+                审批申请 →
+            </a>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">社团成员</p>
+                    <p class="text-3xl font-bold text-green-600 mt-1">{{ member_count }}</p>
+                </div>
+                <div class="p-3 bg-green-100 rounded-lg">
+                    <svg class="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                </div>
+            </div>
+            <a href="{% url 'console_org_members' user.org.id %}" class="mt-4 block text-sm text-blue-600 hover:text-blue-800">
+                成员管理 →
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <div class="bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl shadow-lg p-6 text-white">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold">💰 经费管理</h3>
+                <span class="text-3xl">💸</span>
+            </div>
+            <p class="text-purple-100 text-sm mb-4">提交经费申请，查看审批进度，导出记录</p>
+            <div class="space-y-2">
+                <a href="{% url 'budget_apply' %}" class="block w-full px-4 py-2 bg-white text-purple-600 text-center rounded-lg hover:bg-purple-50 font-medium">
+                    + 申请经费
+                </a>
+                <a href="{% url 'budget_list' %}" class="block w-full px-4 py-2 bg-purple-600 text-white border border-purple-300 text-center rounded-lg hover:bg-purple-700 font-medium text-sm">
+                    查看申请记录
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">📋 快捷操作</h3>
+            <div class="space-y-3">
+                <a href="{% url 'console_activity_create' %}" class="block px-4 py-3 bg-blue-50 rounded-lg hover:bg-blue-100">
+                    <div class="flex items-center">
+                        <span class="text-blue-600 mr-3">➕</span>
+                        <span class="font-medium text-gray-700">创建新活动</span>
+                    </div>
+                </a>
+                <a href="{% url 'console_org_members' user.org.id %}" class="block px-4 py-3 bg-green-50 rounded-lg hover:bg-green-100">
+                    <div class="flex items-center">
+                        <span class="text-green-600 mr-3">👥</span>
+                        <span class="font-medium text-gray-700">调整成员权限</span>
+                    </div>
+                </a>
+                <a href="{% url 'budget_export' %}" class="block px-4 py-3 bg-emerald-50 rounded-lg hover:bg-emerald-100">
+                    <div class="flex items-center">
+                        <span class="text-emerald-600 mr-3">📥</span>
+                        <span class="font-medium text-gray-700">导出经费Excel</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">📊 我的权限范围</h3>
+            <div class="space-y-2 text-sm">
+                <div class="flex items-center">
+                    <span class="text-green-500 mr-2">✓</span>
+                    <span class="text-gray-600">创建/发布社团活动</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="text-green-500 mr-2">✓</span>
+                    <span class="text-gray-600">提交经费申请</span>
+                </div>
+                {% if user.role == 'president' or user.role == 'vice_president' %}
+                <div class="flex items-center">
+                    <span class="text-green-500 mr-2">✓</span>
+                    <span class="text-gray-600">审批入社申请</span>
+                </div>
+                {% endif %}
+                {% if user.role == 'president' %}
+                <div class="flex items-center">
+                    <span class="text-green-500 mr-2">✓</span>
+                    <span class="text-gray-600">调整成员职位权限</span>
+                </div>
+                {% endif %}
+                <div class="flex items-center">
+                    <span class="text-green-500 mr-2">✓</span>
+                    <span class="text-gray-600">导出经费/活动数据</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

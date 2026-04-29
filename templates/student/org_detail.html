@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ org.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-6">
+        <a href="{% url 'student_org_list' %}" class="text-blue-600 hover:text-blue-700">
+            ← 返回社团大厅
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+        <div class="p-8">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">{{ org.name }}</h1>
+                    <p class="mt-2 text-gray-500">{{ org.get_category_display }}</p>
+                </div>
+                <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
+                    {{ org.college.name }}
+                </span>
+            </div>
+
+            <div class="mt-8">
+                <h3 class="text-lg font-semibold text-gray-900 mb-3">社团简介</h3>
+                <p class="text-gray-600 whitespace-pre-wrap">
+                    {{ org.description|default:'暂无简介' }}
+                </p>
+            </div>
+
+            <div class="mt-8 grid grid-cols-3 gap-6">
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <div class="text-3xl font-bold text-blue-600">{{ member_count }}</div>
+                    <div class="text-sm text-gray-500 mt-1">社团成员</div>
+                </div>
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <div class="text-3xl font-bold text-green-600">
+                        {{ org.president.username|default:'-' }}
+                    </div>
+                    <div class="text-sm text-gray-500 mt-1">社长</div>
+                </div>
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <div class="text-3xl font-bold text-purple-600">
+                        {{ org.teacher.username|default:'-' }}
+                    </div>
+                    <div class="text-sm text-gray-500 mt-1">指导老师</div>
+                </div>
+            </div>
+
+            <div class="mt-8">
+                {% if is_member %}
+                    {% if leave_pending %}
+                        <div class="p-4 bg-yellow-50 text-yellow-800 rounded-lg text-center">
+                            ⏳ 退社申请审批中，请耐心等待
+                        </div>
+                    {% else %}
+                        <div class="flex space-x-4">
+                            <div class="flex-1 p-4 bg-green-50 text-green-800 rounded-lg text-center">
+                                ✓ 您已经是该社团成员
+                            </div>
+                            <a href="{% url 'student_org_leave' org.pk %}" 
+                               onclick="return confirm('确定要提交退社申请吗？需等待社长审批')"
+                               class="px-6 py-4 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 font-medium text-center">
+                                申请退社
+                            </a>
+                        </div>
+                    {% endif %}
+                {% elif has_pending %}
+                    <div class="p-4 bg-yellow-50 text-yellow-800 rounded-lg text-center">
+                        ⏳ 您的加入申请正在审批中，请耐心等待
+                    </div>
+                {% elif user.role in 'college_admin,school_admin,teacher' %}
+                    <div class="p-4 bg-gray-50 text-gray-600 rounded-lg text-center">
+                        👨‍🏫 指导老师身份，无需加入社团
+                    </div>
+                {% elif org.president == user or user.role in 'vice_president,director' %}
+                    <div class="space-y-3">
+                        <div class="p-4 bg-blue-50 text-blue-700 rounded-lg text-center">
+                            🎓 您是社团{% if org.president == user %}社长{% elif user.role == 'vice_president' %}副社长{% else %}部长{% endif %}
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <a href="{% url 'budget_apply' %}" 
+                               class="px-4 py-3 bg-purple-600 text-white text-center rounded-lg hover:bg-purple-700 font-medium">
+                                💰 申请经费
+                            </a>
+                            <a href="{% url 'budget_list' %}" 
+                               class="px-4 py-3 bg-gray-600 text-white text-center rounded-lg hover:bg-gray-700 font-medium">
+                                📋 申请记录
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'student_org_apply' org.pk %}" 
+                       class="block w-full px-6 py-3 bg-blue-600 text-white text-center rounded-lg hover:bg-blue-700 font-medium">
+                        申请加入社团
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if members %}
+    <div class="mt-8 bg-white rounded-xl shadow-md p-8">
+        <h3 class="text-lg font-semibold text-gray-900 mb-6">社团成员</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {% for member in members %}
+            <div class="p-4 bg-gray-50 rounded-lg text-center">
+                <div class="w-12 h-12 mx-auto bg-blue-100 rounded-full flex items-center justify-center">
+                    <span class="text-blue-600 font-semibold">{{ member.user.username|slice:":1" }}</span>
+                </div>
+                <div class="mt-2 font-medium text-gray-900">{{ member.user.username }}</div>
+                <div class="text-xs text-gray-500">{{ member.get_position_display }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+source venv/bin/activate
+#启动虚拟环境
+python manage.py runserver
+#运行

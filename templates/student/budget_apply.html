@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}社团经费申请{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-6">
+        <a href="{% url 'student_org_detail' org.pk %}" class="text-blue-600 hover:text-blue-700">
+            ← 返回社团详情
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-md p-8">
+        <h1 class="text-2xl font-bold text-gray-900 mb-2">💰 社团经费申请</h1>
+        <p class="text-gray-500 mb-2">申请社团：<span class="font-semibold text-gray-700">{{ org.name }}</span></p>
+        {% if org.org_level == 'school' %}
+        <div class="mt-2 p-3 bg-blue-50 rounded-lg text-sm text-blue-700">
+            <i class="fa fa-info-circle mr-1"></i> 您的社团是校级社团，经费将由校级管理员直接审批
+        </div>
+        {% else %}
+        <div class="mt-2 p-3 bg-green-50 rounded-lg text-sm text-green-700">
+            <i class="fa fa-info-circle mr-1"></i> 您的社团是院级社团，经费将由院级管理员审批
+            <br>
+            <i class="fa fa-lightbulb-o mr-1"></i> 500元以下经费院级可直接通过，超过500元将自动提交校级终审
+        </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" class="mt-8">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">经费用途 <span class="text-red-500">*</span></label>
+                    <input type="text" name="title" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="例如：2024年迎新晚会物料采购">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">关联活动</label>
+                    <select name="activity_id"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">不关联具体活动</option>
+                        {% for activity in activities %}
+                        <option value="{{ activity.id }}">{{ activity.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">支出类型 <span class="text-red-500">*</span></label>
+                <select name="expense_type" required
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">请选择支出类型</option>
+                    <option value="activity">活动经费</option>
+                    <option value="equipment">设备采购</option>
+                    <option value="venue">场地租赁</option>
+                    <option value="prize">奖品礼品</option>
+                    <option value="other">其他支出</option>
+                </select>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-3">
+                    预算明细 <span class="text-red-500">*</span>
+                    <button type="button" onclick="addBudgetRow()" class="ml-3 text-blue-600 hover:text-blue-800 text-sm">
+                        <i class="fa fa-plus"></i> 添加明细
+                    </button>
+                </label>
+                <div id="budget-details" class="space-y-3">
+                    <div class="budget-row grid grid-cols-12 gap-3">
+                        <div class="col-span-5">
+                            <input type="text" name="item_name[]" placeholder="项目名称" required
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        </div>
+                        <div class="col-span-2">
+                            <input type="number" name="quantity[]" placeholder="数量" min="1" value="1" required
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        </div>
+                        <div class="col-span-2">
+                            <input type="number" name="unit_price[]" placeholder="单价" step="0.01" min="0.01" required
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm"
+                                onchange="calculateTotal()">
+                        </div>
+                        <div class="col-span-2">
+                            <input type="text" name="subtotal[]" placeholder="小计" readonly
+                                class="w-full px-3 py-2 border border-gray-200 rounded-lg bg-gray-50 text-sm">
+                        </div>
+                        <div class="col-span-1">
+                            <button type="button" onclick="removeRow(this)" class="w-full px-2 py-2 text-red-600 hover:text-red-800">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 text-right">
+                    <span class="text-gray-600">总计：</span>
+                    <span id="total-amount" class="text-xl font-bold text-blue-600">¥ 0.00</span>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">申请总金额（元） <span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">¥</span>
+                    <input type="number" name="amount" step="0.01" min="0.01" id="amount-input" required
+                        class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="0.00">
+                </div>
+                <p class="mt-1 text-xs text-gray-500">请确保与预算明细总计一致</p>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">活动方案/报价单附件</label>
+                <input type="file" name="attachment" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <p class="mt-1 text-xs text-gray-500">支持 PDF、Word、图片格式，作为审批参考依据</p>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">详细说明 <span class="text-red-500">*</span></label>
+                <textarea name="description" rows="4" required
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                    placeholder="请详细说明经费的具体使用计划、预期效果等..."></textarea>
+            </div>
+
+            <div class="mt-8">
+                <button type="submit" class="w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                    提交经费申请
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function calculateTotal() {
+    let total = 0;
+    document.querySelectorAll('.budget-row').forEach(row => {
+        const qty = parseFloat(row.querySelector('[name="quantity[]"]').value) || 0;
+        const price = parseFloat(row.querySelector('[name="unit_price[]"]').value) || 0;
+        const subtotal = qty * price;
+        row.querySelector('[name="subtotal[]"]').value = subtotal.toFixed(2);
+        total += subtotal;
+    });
+    document.getElementById('total-amount').textContent = '¥ ' + total.toFixed(2);
+    document.getElementById('amount-input').value = total.toFixed(2);
+}
+
+function addBudgetRow() {
+    const container = document.getElementById('budget-details');
+    const template = container.querySelector('.budget-row').cloneNode(true);
+    template.querySelectorAll('input').forEach(input => {
+        if (input.type === 'number') {
+            input.value = input.name === 'quantity[]' ? '1' : '';
+        } else {
+            input.value = '';
+        }
+    });
+    container.appendChild(template);
+    calculateTotal();
+}
+
+function removeRow(btn) {
+    const rows = document.querySelectorAll('.budget-row');
+    if (rows.length > 1) {
+        btn.closest('.budget-row').remove();
+        calculateTotal();
+    }
+}
+
+document.addEventListener('change', function(e) {
+    if (e.target.name === 'quantity[]' || e.target.name === 'unit_price[]') {
+        calculateTotal();
+    }
+});
+</script>
+{% endblock %}

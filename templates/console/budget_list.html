@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}经费审批管理{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">💰 经费审批管理</h1>
+            <p class="text-gray-500 mt-1">高校标准四阶段流程：申请 → 审批 → 到账 → 报销核销</p>
+        </div>
+        <div class="flex space-x-3">
+            <a href="{% url 'console_budget_export' %}" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium">
+                📥 导出Excel
+            </a>
+            <a href="{% url 'console_approval_pending' %}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                ⏳ 待我审批
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow mb-8">
+        <div class="grid grid-cols-4 divide-x divide-gray-200">
+            <div class="p-4 text-center">
+                <div class="text-2xl font-bold text-yellow-600">{{ stats.pending }}</div>
+                <div class="text-sm text-gray-500">待审批</div>
+            </div>
+            <div class="p-4 text-center">
+                <div class="text-2xl font-bold text-green-600">{{ stats.approved }}</div>
+                <div class="text-sm text-gray-500">待打款</div>
+            </div>
+            <div class="p-4 text-center">
+                <div class="text-2xl font-bold text-blue-600">{{ stats.funded }}</div>
+                <div class="text-sm text-gray-500">待报销</div>
+            </div>
+            <div class="p-4 text-center">
+                <div class="text-2xl font-bold text-gray-600">{{ stats.reimbursed }}</div>
+                <div class="text-sm text-gray-500">已完成</div>
+            </div>
+        </div>
+    </div>
+
+    {% if budgets %}
+        <div class="space-y-6">
+            {% for budget in budgets %}
+            <div class="bg-white shadow rounded-lg overflow-hidden">
+                <div class="p-6 border-l-4 {% if budget.status == 'reimbursed' %}border-gray-500{% elif budget.status == 'funded' %}border-blue-500{% elif budget.status == 'approved' %}border-green-500{% elif budget.status == 'rejected' %}border-red-500{% else %}border-yellow-500{% endif %}">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-3 mb-2">
+                                <h3 class="text-lg font-semibold text-gray-900">{{ budget.title }}</h3>
+                                <span class="px-3 py-1 font-bold rounded-full text-sm {% if budget.status == 'reimbursed' %}bg-gray-100 text-gray-800{% elif budget.status == 'funded' %}bg-blue-100 text-blue-800{% elif budget.status == 'approved' %}bg-green-100 text-green-800{% elif budget.status == 'rejected' %}bg-red-100 text-red-800{% elif budget.status == 'pending_school' %}bg-purple-100 text-purple-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                    {% if budget.status == 'reimbursed' %}
+                                        ✓ 已报销核销
+                                    {% elif budget.status == 'funded' %}
+                                        💰 经费已到账
+                                    {% elif budget.status == 'approved' %}
+                                        ✓ 审批通过
+                                    {% elif budget.status == 'rejected' %}
+                                        ✗ 已拒绝
+                                    {% elif budget.status == 'pending_school' %}
+                                        校级待审
+                                    {% else %}
+                                        院级待审
+                                    {% endif %}
+                                </span>
+                                <span class="text-sm text-gray-500">{{ budget.org.name }} · {{ budget.org.get_org_level_display }}</span>
+                            </div>
+                            
+                            <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500 mb-3">
+                                <span class="font-bold text-lg text-blue-600">¥ {{ budget.amount }}</span>
+                                {% if budget.funded_amount %}
+                                <span class="font-bold text-green-600">到账：¥ {{ budget.funded_amount }}</span>
+                                {% endif %}
+                                {% if budget.actual_amount %}
+                                <span class="font-bold text-gray-600">报销：¥ {{ budget.actual_amount }}</span>
+                                {% endif %}
+                                <span>{{ budget.get_expense_type_display }}</span>
+                                {% if budget.activity %}
+                                <span><i class="fa fa-calendar mr-1"></i> {{ budget.activity.title }}</span>
+                                {% endif %}
+                                <span><i class="fa fa-user mr-1"></i> {{ budget.applicant.username }}</span>
+                            </div>
+                            
+                            {% if budget.attachment %}
+                            <div class="mb-3">
+                                <a href="{{ budget.attachment.url }}" target="_blank" class="text-sm text-blue-600 hover:text-blue-800">
+                                    <i class="fa fa-paperclip mr-1"></i> 附件：{{ budget.attachment.name|slice:"25:" }}
+                                </a>
+                            </div>
+                            {% endif %}
+                            
+                            {% if budget.invoice %}
+                            <div class="mb-3">
+                                <a href="{{ budget.invoice.url }}" target="_blank" class="text-sm text-emerald-600 hover:text-emerald-800">
+                                    <i class="fa fa-file-pdf-o mr-1"></i> 发票凭证
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap gap-3">
+                        {% if budget.status == 'approved' %}
+                        <form method="POST" action="{% url 'console_budget_fund' budget.pk %}" class="flex gap-3">
+                            {% csrf_token %}
+                            <div class="w-32">
+                                <input type="number" name="funded_amount" step="0.01" value="{{ budget.amount }}" 
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                    placeholder="到账金额">
+                            </div>
+                            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+                                💰 确认到账
+                            </button>
+                        </form>
+                        {% endif %}
+                        
+                        {% if budget.status == 'funded' %}
+                        <form method="POST" action="{% url 'console_budget_reimburse' budget.pk %}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3">
+                            {% csrf_token %}
+                            <div class="w-32">
+                                <input type="number" name="actual_amount" step="0.01" value="{{ budget.funded_amount }}"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                    placeholder="实际金额">
+                            </div>
+                            <div class="w-48">
+                                <input type="file" name="invoice" accept=".pdf,.jpg,.jpeg,.png"
+                                    class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-50 file:text-gray-700 hover:file:bg-gray-100">
+                            </div>
+                            <button type="submit" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium text-sm">
+                                🧾 报销核销
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    
+                    {% if budget.budget_details %}
+                    <div class="mt-4">
+                        <h4 class="text-sm font-medium text-gray-700 mb-2">预算明细：</h4>
+                        <div class="bg-gray-50 rounded-lg overflow-hidden inline-block">
+                            <table class="divide-y divide-gray-200 text-sm">
+                                <thead class="bg-gray-100">
+                                    <tr>
+                                        <th class="px-3 py-2 text-left text-xs font-medium text-gray-500">项目</th>
+                                        <th class="px-3 py-2 text-center text-xs font-medium text-gray-500">数量</th>
+                                        <th class="px-3 py-2 text-center text-xs font-medium text-gray-500">单价</th>
+                                        <th class="px-3 py-2 text-center text-xs font-medium text-gray-500">小计</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200">
+                                    {% for item in budget.budget_details %}
+                                    <tr>
+                                        <td class="px-3 py-2 text-gray-900">{{ item.item_name }}</td>
+                                        <td class="px-3 py-2 text-center text-gray-600">{{ item.quantity }}</td>
+                                        <td class="px-3 py-2 text-center text-gray-600">¥ {{ item.unit_price }}</td>
+                                        <td class="px-3 py-2 text-center font-medium text-gray-900">¥ {{ item.subtotal }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="bg-white rounded-lg shadow p-12 text-center">
+            <div class="text-gray-400 text-6xl mb-4">
+                <i class="fa fa-file-text-o"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">暂无经费申请记录</h3>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

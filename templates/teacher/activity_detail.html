@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ activity.title }} - 教师视图{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <a href="{% url 'teacher_activity_list' %}" class="text-blue-600 hover:text-blue-800 mb-6 inline-block">
+        ← 返回活动信息
+    </a>
+
+    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+        <div class="p-8">
+            <div class="flex justify-between items-start">
+                <h1 class="text-3xl font-bold text-gray-900">{{ activity.title }}</h1>
+                <span class="px-3 py-1 text-sm font-medium bg-green-100 text-green-800 rounded-full">
+                    {{ activity.get_level_display }}
+                </span>
+            </div>
+
+            <div class="mt-6 flex flex-wrap gap-6 text-gray-600">
+                <div class="flex items-center">
+                    <span class="text-xl mr-2">📍</span>
+                    {{ activity.location }}
+                </div>
+                <div class="flex items-center">
+                    <span class="text-xl mr-2">🏢</span>
+                    {{ activity.org.name }}
+                </div>
+                <div class="flex items-center">
+                    <span class="text-xl mr-2">⏰</span>
+                    {{ activity.start_time|date:"Y-m-d H:i" }}
+                </div>
+                <div class="flex items-center">
+                    <span class="text-xl mr-2">👥</span>
+                    {{ joined_count }} / {{ activity.max_join }} 人
+                </div>
+            </div>
+
+            <div class="mt-8">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">活动介绍</h2>
+                <div class="prose text-gray-700 whitespace-pre-line">
+                    {{ activity.description }}
+                </div>
+            </div>
+
+            <div class="mt-8 p-4 bg-blue-50 rounded-lg">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fa fa-info-circle text-blue-400"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-blue-800">教师说明</h3>
+                        <div class="mt-2 text-sm text-blue-700">
+                            <p>您当前以教师身份查看此活动信息。</p>
+                            <p class="mt-1">作为指导老师，您可以在控制台查看活动审批进度。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

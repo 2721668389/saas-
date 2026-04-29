@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}校园社团管理系统 - 首页{% endblock %}
+
+{% block content %}
+
+<section class="gradient-bg text-white py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row items-center">
+            <div class="lg:w-1/2 mb-10 lg:mb-0">
+                <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight text-shadow mb-6">
+                    让校园社团
+                    <span class="text-secondary">管理更简单</span>
+                </h1>
+                <p class="text-xl text-white/80 mb-8 max-w-lg">
+                    一站式数字化社团管理平台，覆盖社团招新、活动管理、成员维护全流程，助力校园社团蓬勃发展。
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="{% url 'register' %}" class="bg-white text-primary hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold text-center transition-all shadow-lg">
+                        立即加入
+                    </a>
+                    <a href="#features" class="border-2 border-white text-white hover:bg-white/10 px-8 py-3 rounded-lg font-semibold text-center transition-all">
+                        了解更多
+                    </a>
+                </div>
+            </div>
+            <div class="lg:w-1/2">
+                <div class="relative">
+                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 shadow-2xl">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-white/10 rounded-xl p-6 text-center">
+                                <div class="text-4xl font-bold text-secondary">500+</div>
+                                <div class="text-white/70 text-sm mt-2">入驻社团</div>
+                            </div>
+                            <div class="bg-white/10 rounded-xl p-6 text-center">
+                                <div class="text-4xl font-bold text-secondary">50K+</div>
+                                <div class="text-white/70 text-sm mt-2">注册成员</div>
+                            </div>
+                            <div class="bg-white/10 rounded-xl p-6 text-center">
+                                <div class="text-4xl font-bold text-secondary">3000+</div>
+                                <div class="text-white/70 text-sm mt-2">举办活动</div>
+                            </div>
+                            <div class="bg-white/10 rounded-xl p-6 text-center">
+                                <div class="text-4xl font-bold text-secondary">100+</div>
+                                <div class="text-white/70 text-sm mt-2">合作高校</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="features" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl font-bold text-dark mb-4">核心功能</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">全方位覆盖社团管理各个场景，让运营更高效</p>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="bg-gray-light rounded-xl p-8 card-hover text-center">
+                <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fa fa-users text-primary text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-3">成员管理</h3>
+                <p class="text-gray-600 text-sm">完整的成员档案，层级化职务管理，自动记录入社退社</p>
+            </div>
+            <div class="bg-gray-light rounded-xl p-8 card-hover text-center">
+                <div class="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fa fa-calendar-check-o text-success text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-3">活动管理</h3>
+                <p class="text-gray-600 text-sm">活动发布、报名签到、总结归档，活动全流程管控</p>
+            </div>
+            <div class="bg-gray-light rounded-xl p-8 card-hover text-center">
+                <div class="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fa fa-id-card-o text-accent text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-3">智能招新</h3>
+                <p class="text-gray-600 text-sm">在线报名、简历筛选、面试安排，招新全程数字化</p>
+            </div>
+            <div class="bg-gray-light rounded-xl p-8 card-hover text-center">
+                <div class="w-16 h-16 bg-warning/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fa fa-bar-chart text-warning text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-semibold mb-3">数据统计</h3>
+                <p class="text-gray-600 text-sm">多维度数据分析，社团发展一目了然</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-gray-light">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-dark mb-4">合作院校</h2>
+            <p class="text-gray-600">全国百所高校的一致选择</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8">
+            {% for i in "123456"|make_list %}
+            <div class="bg-white rounded-xl p-6 flex items-center justify-center h-24 card-hover">
+                <span class="text-gray-400 font-semibold">示范高校 {{ i }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="text-3xl font-bold text-dark mb-6">准备好开启数字化社团管理了吗？</h2>
+        <p class="text-gray-600 mb-8 text-lg">立即注册，免费体验全部功能</p>
+        <a href="{% url 'register' %}" class="inline-block bg-primary hover:bg-primary/90 text-white px-10 py-4 rounded-lg font-semibold text-lg transition-all shadow-lg">
+            免费开始使用
+        </a>
+    </div>
+</section>
+
+{% endblock %}

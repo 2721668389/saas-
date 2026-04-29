@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}校园社团管理系统{% endblock %}</title>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#36CFC9',
+                        accent: '#722ED1',
+                        success: '#00B42A',
+                        warning: '#FF7D00',
+                        danger: '#F53F3F',
+                        dark: '#1D2129',
+                        'gray-light': '#F2F3F5',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+            }
+            .gradient-bg {
+                background: linear-gradient(135deg, #165DFF 0%, #722ED1 100%);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="{% url 'home' %}" class="flex items-center space-x-2">
+                        <i class="fa fa-graduation-cap text-primary text-2xl"></i>
+                        <span class="font-bold text-xl text-dark">社团管理系统</span>
+                    </a>
+                    <div class="hidden md:flex ml-10 space-x-8">
+                        <a href="{% url 'home' %}" class="text-dark hover:text-primary font-medium transition-colors">首页</a>
+                        
+                        {% if user.is_authenticated %}
+                             {% with user_level=user.role|default:'student' %}
+                                 {% if user.role == 'system_admin' %}
+                                      <a href="{% url 'system_dashboard' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">系统控制台</a>
+                                 {% elif user.role in 'college_admin,school_admin,teacher' %}
+                                     <a href="{% url 'console_home' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">控制台</a>
+                                     <a href="{% url 'teacher_activity_list' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">活动大厅</a>
+                                     <a href="{% url 'teacher_org_list' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">社团信息</a>
+                                     <a href="{% url 'console_approval_pending' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">待审批
+                                         {% if pending_count %}<span class="ml-1 bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">{{ pending_count }}</span>{% endif %}
+                                     </a>
+                                 {% elif user.role in 'director,vice_director,president,vice_president' %}
+                                     <a href="{% url 'console_home' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">控制台</a>
+                                     <a href="{% url 'student_activity_list' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">活动大厅</a>
+                                     <a href="{% url 'student_org_list' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">社团大厅</a>
+                                     <a href="{% url 'student_my_activities' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">我的活动</a>
+                                     <a href="{% url 'student_my_applications' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">我的申请</a>
+                                     <a href="{% url 'console_approval_pending' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">待审批
+                                         {% if pending_count %}<span class="ml-1 bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">{{ pending_count }}</span>{% endif %}
+                                     </a>
+                                 {% else %}
+                                     <a href="{% url 'student_activity_list' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">活动大厅</a>
+                                     <a href="{% url 'student_org_list' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">社团大厅</a>
+                                     <a href="{% url 'student_my_activities' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">我的活动</a>
+                                     <a href="{% url 'student_my_applications' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">我的申请</a>
+                                 {% endif %}
+                             {% endwith %}
+                         {% endif %}
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    {% if user.is_authenticated %}
+                        <div class="relative" x-data="{ open: false }">
+                            <button @click="open = !open" @click.away="open = false" class="flex items-center space-x-2 text-gray-700 hover:text-primary transition-colors">
+                                <i class="fa fa-user-circle-o text-xl"></i>
+                                <span class="hidden sm:inline font-medium">{{ user.email }}</span>
+                                <i class="fa fa-chevron-down text-xs transition-transform" :class="{ 'rotate-180': open }"></i>
+                            </button>
+                            <div x-show="open" x-transition class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-50">
+                                {% if user.role == 'student' %}
+                                    <a href="{% url 'student_activity_list' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                        <i class="fa fa-th-large mr-2"></i>活动大厅
+                                    </a>
+                                    <a href="{% url 'student_org_list' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                        <i class="fa fa-users mr-2"></i>社团大厅
+                                    </a>
+                                    <a href="{% url 'student_my_applications' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                        <i class="fa fa-file-text-o mr-2"></i>我的申请
+                                    </a>
+                                {% elif user.role == 'system_admin' %}
+                                    <a href="{% url 'system_dashboard' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                        <i class="fa fa-tachometer mr-2"></i>系统控制台
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'console_home' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                        <i class="fa fa-tachometer mr-2"></i>管理控制台
+                                    </a>
+                                    <a href="{% url 'student_activity_list' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                        <i class="fa fa-th-large mr-2"></i>活动大厅
+                                    </a>
+                                    {% if user.role in 'college_admin,school_admin,teacher' %}
+                                    <a href="{% url 'teacher_org_list' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                        <i class="fa fa-building mr-2"></i>社团信息
+                                    </a>
+                                    {% else %}
+                                    <a href="{% url 'console_activity_list' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                        <i class="fa fa-calendar mr-2"></i>活动管理
+                                    </a>
+                                    {% if user_level >= 3 %}
+                                    <a href="{% url 'console_org_list' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                        <i class="fa fa-building mr-2"></i>社团管理
+                                    </a>
+                                    <a href="{% url 'console_user_list' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                        <i class="fa fa-users mr-2"></i>用户管理
+                                    </a>
+                                    {% endif %}
+                                    {% endif %}
+                                {% endif %}
+                                {% if user.role != 'student' %}
+                                <a href="/admin/" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                    <i class="fa fa-cog mr-2"></i>管理后台
+                                </a>
+                                {% endif %}
+                                <hr class="my-2">
+                                <a href="{% url 'profile' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                                    <i class="fa fa-user mr-2"></i>个人资料
+                                </a>
+                                <a href="{% url 'logout' %}" class="block px-4 py-2 text-danger hover:bg-gray-100">
+                                    <i class="fa fa-sign-out mr-2"></i>退出登录
+                                </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="text-gray-600 hover:text-primary font-medium transition-colors">登录</a>
+                        <a href="{% url 'register' %}" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg font-medium transition-colors">
+                            注册账号
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-dark text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fa fa-graduation-cap text-2xl text-secondary"></i>
+                        <span class="font-bold text-xl">社团管理系统</span>
+                    </div>
+                    <p class="text-gray-400 text-sm">专为高校社团打造的一站式数字化管理平台，让社团运营更高效。</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">快速链接</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-white transition-colors">关于我们</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">使用帮助</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">隐私政策</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">服务条款</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">功能模块</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-white transition-colors">社团管理</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">活动管理</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">招新系统</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">成员管理</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">联系我们</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><i class="fa fa-envelope-o mr-2"></i>support@club.edu.cn</li>
+                        <li><i class="fa fa-phone mr-2"></i>400-888-8888</li>
+                        <li><i class="fa fa-map-marker mr-2"></i>某大学校园信息化中心</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-500 text-sm">
+                <p>&copy; 2024 校园社团管理系统. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

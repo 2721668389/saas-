@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}社团申请审批{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">社团申请审批</h1>
+        <p class="text-gray-500 mt-1">处理入社/退社申请</p>
+    </div>
+
+    {% if applications %}
+        <div class="bg-white rounded-xl shadow overflow-hidden">
+            <div class="divide-y">
+                {% for app in applications %}
+                <div class="p-6">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-3">
+                                <h3 class="text-lg font-semibold text-gray-900">{{ app.user.username }}</h3>
+                                {% if app.application_type == 'join' %}
+                                    <span class="px-2 py-0.5 bg-green-100 text-green-800 text-xs rounded-full">
+                                        申请加入
+                                    </span>
+                                {% else %}
+                                    <span class="px-2 py-0.5 bg-orange-100 text-orange-800 text-xs rounded-full">
+                                        申请退出
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <p class="text-sm text-gray-500 mt-1">
+                                申请时间: {{ app.created_at|date:"Y-m-d H:i" }}
+                            </p>
+                            <p class="mt-3 text-gray-600">
+                                <span class="font-medium">申请理由：</span>
+                                {{ app.reason }}
+                            </p>
+                        </div>
+                        <div class="flex space-x-3 ml-4">
+                            {% if app.application_type == 'leave' %}
+                                <a href="{% url 'console_org_application_approve' app.pk %}" 
+                                   class="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 text-sm">
+                                    批准退出
+                                </a>
+                                <a href="{% url 'console_org_application_reject' app.pk %}"
+                                   class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm">
+                                    挽留
+                                </a>
+                            {% else %}
+                                <a href="{% url 'console_org_application_approve' app.pk %}" 
+                                   class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm">
+                                    通过
+                                </a>
+                                <a href="{% url 'console_org_application_reject' app.pk %}"
+                                   class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm">
+                                    拒绝
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-16 bg-white rounded-xl shadow">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <h3 class="mt-4 text-lg font-medium text-gray-900">暂无待审批的申请</h3>
+            <p class="mt-2 text-gray-500">入社/退社申请会在这里显示</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

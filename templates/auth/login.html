@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}用户登录{% endblock %}
+
+{% block content %}
+
+<div class="min-h-[80vh] flex items-center justify-center py-12 px-4">
+    <div class="max-w-md w-full">
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-primary/10 rounded-full mb-4">
+                <i class="fa fa-graduation-cap text-primary text-2xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-dark">欢迎回来</h2>
+            <p class="text-gray-500 mt-2">登录您的社团管理账号</p>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <form method="POST" action="{% url 'login' %}">
+                {% csrf_token %}
+                
+                {% if form.errors %}
+                <div class="bg-danger/10 text-danger rounded-lg p-4 mb-6 text-sm">
+                    <i class="fa fa-exclamation-circle mr-2"></i>
+                    邮箱或密码错误，请重试
+                </div>
+                {% endif %}
+
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">邮箱地址</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                                <i class="fa fa-envelope-o"></i>
+                            </span>
+                            <input type="email" name="username" required 
+                                class="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
+                                placeholder="请输入您的邮箱">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">登录密码</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                                <i class="fa fa-lock"></i>
+                            </span>
+                            <input type="password" name="password" required
+                                class="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
+                                placeholder="请输入您的密码">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center">
+                            <input type="checkbox" name="remember_me" class="w-4 h-4 text-primary border-gray-300 rounded">
+                            <span class="ml-2 text-sm text-gray-600">记住我（2周免登录）</span>
+                        </label>
+                        <a href="#" class="text-sm text-primary hover:underline">忘记密码？</a>
+                    </div>
+
+                    <button type="submit" class="w-full bg-primary hover:bg-primary/90 text-white py-3 rounded-lg font-semibold transition-all shadow-lg shadow-primary/20">
+                        登录账号
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6 text-center">
+                <span class="text-gray-500 text-sm">还没有账号？</span>
+                <a href="{% url 'register' %}" class="text-primary font-medium hover:underline ml-1">立即注册</a>
+            </div>
+        </div>
+
+        <p class="text-center text-gray-400 text-xs mt-6">
+            登录即表示您同意我们的服务条款和隐私政策
+        </p>
+    </div>
+</div>
+
+{% endblock %}

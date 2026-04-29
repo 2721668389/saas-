@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}编辑用户{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <a href="{% url 'console_user_list' %}" class="text-blue-600 hover:text-blue-800 mb-6 inline-block">
+        ← 返回用户管理
+    </a>
+
+    <h1 class="text-2xl font-bold text-gray-900 mb-8">编辑用户</h1>
+
+    {% if messages %}
+    <div class="mb-6">
+        {% for message in messages %}
+        <div class="p-4 rounded-lg {% if message.tags == 'success' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+             {% if message == 'ROLE_CHANGED' %}
+             <div class="font-medium">✅ 角色已更新！权限立即生效，该用户下次点击任意页面将自动获得新权限</div>
+             <div class="text-sm mt-2 opacity-80">
+                 💡 验证：该用户刷新页面或点击任意链接，导航将自动更新
+             </div>
+             {% elif message == 'SAVED' %}
+             <div class="font-medium">✅ 保存成功</div>
+             {% else %}
+             <div class="font-medium">{{ message }}</div>
+             {% endif %}
+         </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="bg-white rounded-xl shadow-md p-8">
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">邮箱</label>
+                <input type="email" value="{{ edit_user.email }}" class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50" readonly>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">用户名</label>
+                    <input type="text" name="username" value="{{ edit_user.username }}" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">角色</label>
+                    <select name="role" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <option value="student" {% if edit_user.role == 'student' %}selected{% endif %}>普通学生</option>
+                        <option value="director" {% if edit_user.role == 'director' %}selected{% endif %}>社团部长</option>
+                        <option value="president" {% if edit_user.role == 'president' %}selected{% endif %}>社团社长</option>
+                        <option value="college_admin" {% if edit_user.role == 'college_admin' %}selected{% endif %}>学院管理员</option>
+                        <option value="school_admin" {% if edit_user.role == 'school_admin' %}selected{% endif %}>学校管理员</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">所属社团</label>
+                <select name="org_id" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">无</option>
+                    {% for org in orgs %}
+                    <option value="{{ org.id }}" {% if edit_user.org_id == org.id %}selected{% endif %}>{{ org.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mt-6 grid grid-cols-2 gap-6">
+                <div class="flex items-center">
+                    <input type="checkbox" name="is_verified" id="is_verified" {% if edit_user.is_verified %}checked{% endif %} class="h-4 w-4 text-blue-600 rounded">
+                    <label for="is_verified" class="ml-2 block text-sm text-gray-900">邮箱已验证（管理员可手动激活）</label>
+                </div>
+                <div class="flex items-center">
+                    <input type="checkbox" name="is_active" id="is_active" {% if edit_user.is_active %}checked{% endif %} class="h-4 w-4 text-blue-600 rounded">
+                    <label for="is_active" class="ml-2 block text-sm text-gray-900">账号启用</label>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t">
+                <button type="submit" class="w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                    保存修改
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
